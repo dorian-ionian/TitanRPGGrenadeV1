@@ -29,10 +29,16 @@ function ThrowGrenade(PlayerController PC)
 	// EyePosition() is an offset from the pawn, so add the pawn's location to get a world position.
 	Start = P.Location + P.EyePosition() + 40.0 * vector(Dir);
 
-	// The pawn is the owner so the projectile's instigator is set before its PostBeginPlay.
+	// Spawn does not set Instigator from the owner in this engine, so set it here. PostBeginPlay has already run by now,
+	// so ThrowerController is set here too. Without these the teamkill check and the kill credit see no thrower.
 	Gr = Spawn(class'GrenadeProjectile', P,, Start, Dir);
 	if (Gr == None)
+	{
 		G.Refund();
+		return;
+	}
+	Gr.Instigator = P;
+	Gr.ThrowerController = PC;
 }
 
 defaultproperties
