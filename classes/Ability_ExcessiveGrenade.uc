@@ -48,10 +48,7 @@ function ApplyTo(Pawn P)
 	if (Recharge < 1.0)
 		Recharge = 1.0;
 
-	if (G.MaxCharges != Charges)
-		G.MaxCharges = Charges;
-	if (G.RechargeSeconds != Recharge)
-		G.RechargeSeconds = Recharge;
+	G.Configure(Charges, Recharge);
 }
 
 defaultproperties

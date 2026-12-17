@@ -36,10 +36,15 @@ simulated function PostBeginPlay()
 // A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.
 simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
-	if (class'GrenadeTeamGuard'.static.IsTeamkill(Pawn(Other), Instigator))
+	if (IsTeamkillPawn(Pawn(Other)))
 		return;
 
 	Super.ProcessTouch(Other, HitLocation);
+}
+
+simulated function bool IsTeamkillPawn(Pawn P)
+{
+	return class'GrenadeTeamGuard'.static.IsTeamkill(P, Instigator, MyDamageType);
 }
 
 // Replaces the Avril homing timer, so the fuse is the only timer.

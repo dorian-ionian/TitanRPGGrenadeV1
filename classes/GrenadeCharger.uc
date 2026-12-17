@@ -7,6 +7,7 @@ var float RechargeSeconds;
 // Seconds left until each charge slot is ready again. 0 means ready. Fixed-size so it replicates.
 var float SlotRecharge[8];
 var bool bHudAdded;
+var bool bConfigured;
 
 replication
 {
@@ -102,6 +103,29 @@ function bool TrySpend()
 	}
 	return false;
 }
+
+// Called by the ability with the current charge count and recharge time. A charge that is new to the
+// charger starts recharging rather than ready, so a grant or a level-2 charge is not usable at once.
+function Configure(int Charges, float Recharge)
+{
+	local int i;
+
+	Charges = Clamp(Charges, 1, 8);
+
+	if (!bConfigured)
+	{
+		bConfigured = true;
+		for (i = 0; i < Charges; i++)
+			SlotRecharge[i] = Recharge;
+	}
+	else
+		for (i = MaxCharges; i < Charges; i++)
+			SlotRecharge[i] = Recharge;
+
+	MaxCharges = Charges;
+	RechargeSeconds = Recharge;
+}
+
 
 // Used when a grenade fails to spawn, so the charge is not lost. Frees the slot that was spent most recently.
 function Refund()
