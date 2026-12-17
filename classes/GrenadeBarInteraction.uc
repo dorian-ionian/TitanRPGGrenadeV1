@@ -5,7 +5,7 @@ function PostRender(Canvas Canvas)
 {
 	local Pawn P;
 	local GrenadeCharger G;
-	local float W, H, X, Y, Gap, RowH, RowY, Fill, Red, Green, Alpha;
+	local float W, H, X, Y, Gap, RowH, RowY, Fill, Red, Green;
 	local int Count, i;
 
 	if (ViewportOwner == None || ViewportOwner.Actor == None)
@@ -48,12 +48,10 @@ function PostRender(Canvas Canvas)
 			Red = 255.0 * (1.0 - Fill);
 			Green = 255.0 * Fill;
 			Canvas.SetPos(X, RowY);
-			// A full charge pulses its alpha so a ready grenade stands out.
+			// A full charge pulses its brightness so a ready grenade stands out. Canvas ignores alpha here, so brightness is what changes.
 			if (Fill >= 0.999)
-				Alpha = 150.0 + 105.0 * (0.5 + 0.5 * Sin(ViewportOwner.Actor.Level.TimeSeconds * 6.0));
-			else
-				Alpha = 230.0;
-			Canvas.SetDrawColor(int(Red), int(Green), 0, int(Alpha));
+				Green = Green * (0.6 + 0.4 * (0.5 + 0.5 * Sin(ViewportOwner.Actor.Level.TimeSeconds * 6.0)));
+			Canvas.SetDrawColor(int(Red), int(Green), 0, 230);
 			Canvas.DrawTile(Texture'Engine.WhiteSquareTexture', W * Fill, RowH, 0, 0, 2, 2);
 		}
 	}
