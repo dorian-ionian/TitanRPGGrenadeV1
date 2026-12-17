@@ -9,6 +9,8 @@ var config float FuseSeconds;
 var config int MaxBounces;
 var config float BounceDampen;
 var config float BounceDampenParallel;
+// Logs every splash hit (thrower, victim, victim health). Off by default.
+var config bool bDebugLog;
 
 var int BounceCount;
 // The controller of whoever threw this grenade, kept after the thrower's pawn dies (Instigator is cleared then).
@@ -65,11 +67,27 @@ simulated function BlowUp(vector HitLocation)
 				Pawn(A).SetDelayedDamageInstigatorController(ThrowerController);
 
 			Dmg = Damage * Scale;
+			if (bDebugLog)
+				LogSplashHit(A, Dmg, 'before');
 			A.TakeDamage(int(Dmg), Instigator, HitLocation, MomentumTransfer * Scale * Normal(Dir), MyDamageType);
+			if (bDebugLog)
+				LogSplashHit(A, Dmg, 'after');
 		}
 	}
 
 	MakeNoise(1.0);
+}
+
+// Debug output for the death-credit investigation. Logs the thrower, the victim and the victim's health around the hit.
+simulated function LogSplashHit(Actor A, float Dmg, name Stage)
+{
+	local Pawn P;
+
+	P = Pawn(A);
+	Log("GrenadeDebug" @ Stage @ "thrower=" $ Instigator @ "throwerCtrl=" $ ThrowerController
+		@ "victim=" $ A @ "dmg=" $ Dmg, 'TitanRPGGrenadeV1');
+	if (P != None)
+		Log("GrenadeDebug" @ Stage @ "victimCtrl=" $ P.Controller @ "victimHealth=" $ P.Health, 'TitanRPGGrenadeV1');
 }
 
 // A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.
