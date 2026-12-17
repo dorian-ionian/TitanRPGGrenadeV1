@@ -38,29 +38,38 @@ simulated function PostBeginPlay()
 		SetTimer(FuseSeconds, false);
 }
 
-// Runs the blast with the thrower's controller registered on the team guard, so teammates take no splash.
+// Splash damage is applied here instead of by the native HurtRadius, so teammates are skipped and every hit
+// is credited to the thrower's controller, even after the thrower's pawn has died.
 simulated function BlowUp(vector HitLocation)
 {
-	local GameRules G;
-	local GrenadeTeamGuard Guard;
+	local Actor A;
+	local float Scale, Dmg;
+	local vector Dir;
 
 	if (Instigator != None)
 		ThrowerController = Instigator.Controller;
 
-	for (G = Level.Game.GameRulesModifiers; G != None; G = G.NextGameRules)
+	if (Role == ROLE_Authority)
 	{
-		Guard = GrenadeTeamGuard(G);
-		if (Guard != None)
-			break;
+		foreach CollidingActors(class'Actor', A, DamageRadius, HitLocation)
+		{
+			if (Pawn(A) != None && IsTeamkillPawn(Pawn(A)))
+				continue;
+
+			Dir = A.Location - HitLocation;
+			Scale = 1.0 - VSize(Dir) / DamageRadius;
+			if (Scale <= 0.0)
+				continue;
+
+			if (Pawn(A) != None)
+				Pawn(A).SetDelayedDamageInstigatorController(ThrowerController);
+
+			Dmg = Damage * Scale;
+			A.TakeDamage(int(Dmg), Instigator, HitLocation, MomentumTransfer * Scale * Normal(Dir), MyDamageType);
+		}
 	}
 
-	if (Guard != None)
-		Guard.ActiveThrower = ThrowerController;
-
-	Super.BlowUp(HitLocation);
-
-	if (Guard != None)
-		Guard.ActiveThrower = None;
+	MakeNoise(1.0);
 }
 
 // A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.
@@ -72,9 +81,26 @@ simulated function ProcessTouch(Actor Other, Vector HitLocation)
 	Super.ProcessTouch(Other, HitLocation);
 }
 
+// True when P is a different pawn on the thrower's team. The team comes from the replicated thrower pawn when it is alive,
+// otherwise from the thrower's controller (server only).
 simulated function bool IsTeamkillPawn(Pawn P)
 {
-	return class'GrenadeTeamGuard'.static.IsTeamkill(P, Instigator, MyDamageType);
+	local int VictimTeam, ThrowerTeam;
+
+	if (P == None || Level.GRI == None || !Level.GRI.bTeamGame)
+		return false;
+	if (P == Instigator || (ThrowerController != None && P.Controller == ThrowerController))
+		return false;
+
+	if (Instigator != None)
+		ThrowerTeam = Instigator.GetTeamNum();
+	else if (ThrowerController != None)
+		ThrowerTeam = ThrowerController.GetTeamNum();
+	else
+		return false;
+
+	VictimTeam = P.GetTeamNum();
+	return VictimTeam != 255 && ThrowerTeam != 255 && VictimTeam == ThrowerTeam;
 }
 
 // Replaces the Avril homing timer, so the fuse is the only timer.
