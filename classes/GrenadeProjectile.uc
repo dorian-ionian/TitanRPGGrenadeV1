@@ -13,6 +13,8 @@ var config float BounceDampenParallel;
 var config bool bDebugLog;
 
 var int BounceCount;
+// Set on the first Explode so a re-entrant call (stock TakeDamage -> Explode) cannot blow up the grenade twice.
+var bool bExploded;
 // The controller of whoever threw this grenade, kept after the thrower's pawn dies (Instigator is cleared then).
 var Controller ThrowerController;
 // Stock grenade bounce sound (XWeapons/Grenade.uc ImpactSound).
@@ -40,6 +42,15 @@ simulated function PostBeginPlay()
 		SetTimer(FuseSeconds, false);
 }
 
+simulated function Explode(vector HitLocation, vector HitNormal)
+{
+	if (bExploded)
+		return;
+	bExploded = true;
+	BlowUp(HitLocation);
+	Destroy();
+}
+
 // Splash damage is applied here instead of by the native HurtRadius, so teammates are skipped and every hit
 // is credited to the thrower's controller, even after the thrower's pawn has died.
 simulated function BlowUp(vector HitLocation)
@@ -55,7 +66,8 @@ simulated function BlowUp(vector HitLocation)
 	{
 		foreach CollidingActors(class'Actor', A, DamageRadius, HitLocation)
 		{
-			if (IsTeamkillActor(A))
+			// Skip self: stock ONSAVRiLRocket.TakeDamage explodes on any damage, which would re-enter BlowUp.
+			if (A == self || IsTeamkillActor(A))
 				continue;
 
 			Dir = A.Location - HitLocation;
