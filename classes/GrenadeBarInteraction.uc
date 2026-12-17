@@ -50,7 +50,7 @@ function PostRender(Canvas Canvas)
 			Canvas.SetPos(X, RowY);
 			// A full charge pulses its brightness so a ready grenade stands out. Canvas ignores alpha here, so brightness is what changes.
 			if (Fill >= 0.999)
-				Green = Green * (0.6 + 0.4 * (0.5 + 0.5 * Sin(ViewportOwner.Actor.Level.TimeSeconds * 6.0)));
+				Green = Green * (0.25 + 0.75 * (0.5 + 0.5 * Sin(ViewportOwner.Actor.Level.TimeSeconds * 6.0)));
 			Canvas.SetDrawColor(int(Red), int(Green), 0, 230);
 			Canvas.DrawTile(Texture'Engine.WhiteSquareTexture', W * Fill, RowH, 0, 0, 2, 2);
 		}
