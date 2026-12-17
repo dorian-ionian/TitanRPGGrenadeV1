@@ -53,7 +53,7 @@ simulated function BlowUp(vector HitLocation)
 	{
 		foreach CollidingActors(class'Actor', A, DamageRadius, HitLocation)
 		{
-			if (Pawn(A) != None && IsTeamkillPawn(Pawn(A)))
+			if (IsTeamkillActor(A))
 				continue;
 
 			Dir = A.Location - HitLocation;
@@ -75,10 +75,30 @@ simulated function BlowUp(vector HitLocation)
 // A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.
 simulated function ProcessTouch(Actor Other, Vector HitLocation)
 {
-	if (IsTeamkillPawn(Pawn(Other)))
+	if (IsTeamkillActor(Other))
 		return;
 
 	Super.ProcessTouch(Other, HitLocation);
+}
+
+// A teammate pawn, or a vehicle carrying one, is not hurt by the splash. Stock vehicle damage is passed to its occupants.
+simulated function bool IsTeamkillActor(Actor A)
+{
+	local ONSVehicle V;
+	local int i;
+
+	if (Pawn(A) != None)
+		return IsTeamkillPawn(Pawn(A));
+
+	V = ONSVehicle(A);
+	if (V == None)
+		return false;
+	if (IsTeamkillPawn(V.Driver))
+		return true;
+	for (i = 0; i < V.WeaponPawns.Length; i++)
+		if (IsTeamkillPawn(V.WeaponPawns[i]))
+			return true;
+	return false;
 }
 
 // True when P is a different pawn on the thrower's team. The team comes from the replicated thrower pawn when it is alive,
