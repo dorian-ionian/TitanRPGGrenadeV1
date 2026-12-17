@@ -121,5 +121,6 @@ defaultproperties
 {
 	MaxCharges=1
 	RechargeSeconds=60.000000
+	ItemName="Excessive Grenade"
 	bOnlyRelevantToOwner=True
 }
