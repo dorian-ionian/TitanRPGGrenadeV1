@@ -11,6 +11,8 @@ var config float BounceDampen;
 var config float BounceDampenParallel;
 
 var int BounceCount;
+// The controller of whoever threw this grenade, kept after the thrower's pawn dies (Instigator is cleared then).
+var Controller ThrowerController;
 // Stock grenade bounce sound (XWeapons/Grenade.uc ImpactSound).
 var sound BounceSound;
 
@@ -29,8 +31,36 @@ simulated function PostBeginPlay()
 	// The Avril base sets a homing acceleration here; a grenade does not home.
 	Acceleration = vect(0,0,0);
 
+	if (Instigator != None)
+		ThrowerController = Instigator.Controller;
+
 	if (Role == ROLE_Authority)
 		SetTimer(FuseSeconds, false);
+}
+
+// Runs the blast with the thrower's controller registered on the team guard, so teammates take no splash.
+simulated function BlowUp(vector HitLocation)
+{
+	local GameRules G;
+	local GrenadeTeamGuard Guard;
+
+	if (Instigator != None)
+		ThrowerController = Instigator.Controller;
+
+	for (G = Level.Game.GameRulesModifiers; G != None; G = G.NextGameRules)
+	{
+		Guard = GrenadeTeamGuard(G);
+		if (Guard != None)
+			break;
+	}
+
+	if (Guard != None)
+		Guard.ActiveThrower = ThrowerController;
+
+	Super.BlowUp(HitLocation);
+
+	if (Guard != None)
+		Guard.ActiveThrower = None;
 }
 
 // A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.

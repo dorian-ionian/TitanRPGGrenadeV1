@@ -5,7 +5,7 @@ function PostRender(Canvas Canvas)
 {
 	local Pawn P;
 	local GrenadeCharger G;
-	local float W, H, X, Y, Gap, RowH, RowY, Fill;
+	local float W, H, X, Y, Gap, RowH, RowY, Fill, Red, Green;
 	local int Count, i;
 
 	if (ViewportOwner == None || ViewportOwner.Actor == None)
@@ -44,8 +44,11 @@ function PostRender(Canvas Canvas)
 
 		if (Fill > 0.0)
 		{
+			// Red when empty, blending to green when ready.
+			Red = 255.0 * (1.0 - Fill);
+			Green = 255.0 * Fill;
 			Canvas.SetPos(X, RowY);
-			Canvas.SetDrawColor(255, 200, 0, 230);
+			Canvas.SetDrawColor(int(Red), int(Green), 0, 230);
 			Canvas.DrawTile(Texture'Engine.WhiteSquareTexture', W * Fill, RowH, 0, 0, 2, 2);
 		}
 	}
