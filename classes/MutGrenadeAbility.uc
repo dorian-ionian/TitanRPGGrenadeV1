@@ -1,6 +1,15 @@
 class MutGrenadeAbility extends Mutator;
 
 // Usage: mutate grenade (bound to the Grenade Ability key in DorianServerInteractions)
+function PostBeginPlay()
+{
+	Super.PostBeginPlay();
+
+	// Registers the teamkill guard once per match, so grenade splash can't hurt teammates.
+	if (Level.Game != None)
+		Level.Game.AddGameModifier(Spawn(class'GrenadeTeamGuard'));
+}
+
 function Mutate(string MutateString, PlayerController Sender)
 {
 	if (MutateString ~= "grenade")

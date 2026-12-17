@@ -33,6 +33,15 @@ simulated function PostBeginPlay()
 		SetTimer(FuseSeconds, false);
 }
 
+// A teammate of the thrower is passed through without detonating. Enemies and the thrower's own contact use the stock path.
+simulated function ProcessTouch(Actor Other, Vector HitLocation)
+{
+	if (class'GrenadeTeamGuard'.static.IsTeamkill(Pawn(Other), Instigator))
+		return;
+
+	Super.ProcessTouch(Other, HitLocation);
+}
+
 // Replaces the Avril homing timer, so the fuse is the only timer.
 simulated function Timer()
 {
@@ -107,4 +116,5 @@ defaultproperties
 	BounceDampen=0.500000
 	BounceDampenParallel=0.800000
 	BounceSound=ProceduralSound'WeaponSounds.PGrenFloor1.P1GrenFloor1'
+	MyDamageType=Class'TitanRPGGrenadeV1.DamTypeExcessiveGrenade'
 }
